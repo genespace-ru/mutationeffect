@@ -1,0 +1,29 @@
+*handle multiple VEP results per variant
+
+*generate and apply test cases
+
+*update data
+  6. Источник для выбора "главного" транскрипта не прозрачен (файл data/clinvar_trans_stats.tsv)
+    To annotate the transcript, we first retrieved the most prevalent transcripts used in ClinVar (Landrum et al., 2018). The ClinVar 20200106 release was
+    used throughout this study. If no result was found in ClinVar, we retrieved transcripts
+    from RefSeqGene/the Locus Reference Genomic collaborations
+    (https://www.lrg-sequence.org). If both retrievals were unsuccessful, we used the
+    longest available transcript in the Reference Sequence (RefSeq) database (O'Leary et
+    al., 2016).
+  7. Используется разметка генов неизвестного происхождения (файл data/ncbiRefSeq_hg38.gpe). Разметка должна совпадть с тем что использует VEP!
+  13. файл PVS1.levels - не понятно как получен, откуда уровни L0,L1,L2,L3,L2E,L3E - в Clingen такого нет. 18000 генов, в Clingen около 3000. 
+  18. mutational_hotspots_hg38.txt - unknown source, not described in publication
+
+
+*deletion/duplication branches absent in PVS1Calc
+
+*Other
+1. Нет проверки что оба аллеля потеряли функцию (Можно сделать используя поле GT из входного VCF + MOI (ModeOfInheritance) из ClinGen)
+10. Не учитываются паралоги.
+17. Каждая мутация рассматривается отдельно, а если несколько рядом? (например две frameshift вместе не являются frameshift)
+19. Что если входная мутация уже известна в clinvar? Можно ведь просто вернуть результат из clinvar
+20. Считается что разрушение сайта сплайсинга всегда приводит к exon skipping, это правда так? Не рассматривается Intron retention. splicing.py:isPreserveReadingFrame is not clear
+  Есть база данных эффектов мутаций на сплайсинг https://pmc.ncbi.nlm.nih.gov/articles/PMC9867871/
+  Пример exon skipping https://www.sciencedirect.com/science/article/pii/S0006497120508793
+  donor splice-site mutations occurring in a rapidly spliced intron with respect to upstream introns lead preferentially to exon skipping, while donor splice-site mutations in later-spliced introns lead to intron inclusion or cryptic splice-site utilization.
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC6060985/
