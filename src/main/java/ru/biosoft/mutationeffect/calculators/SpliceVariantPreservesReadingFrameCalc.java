@@ -12,7 +12,7 @@ import ru.biosoft.mutationeffect.calculators.ExonSkippingCalc.ExonSkipping;
 
 public class SpliceVariantPreservesReadingFrameCalc extends VariantAttributeCalculator {
 
-	public static final String ATTR_NAME = "SpliceVariantPreservesReadingFrame";
+	public static final String ATTR_NAME = "SpliceVariantPreservesReadingFrame";//boolean
 	
 	
 	@Override
@@ -24,7 +24,7 @@ public class SpliceVariantPreservesReadingFrameCalc extends VariantAttributeCalc
 	
 	@Override
 	public void calculate(Variant v, Result r) throws Exception {
-		List<DisruptedSpliceSite> spliceSites = r.getAll(DisruptedSpliceSiteCalc.ATTR_NAME);
+		List<DisruptedSpliceSite> spliceSites = r.getAll(DisruptedSpliceSiteCalc.ATTR_NAME, DisruptedSpliceSite.class);
 		for(DisruptedSpliceSite dss : spliceSites )
 		{
 			boolean result = isPreserveReadingFrame(dss);

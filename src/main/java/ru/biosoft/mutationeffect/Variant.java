@@ -1,5 +1,9 @@
 package ru.biosoft.mutationeffect;
 
+import javax.json.Json;
+import javax.json.JsonObject;
+import javax.json.JsonObjectBuilder;
+
 public class Variant {
 	public String chr;// chromosome name
 	public int pos;// 1-based
@@ -28,5 +32,18 @@ public class Variant {
 		if(id.matches("[;]"))
 			return "Invalid id: " + id;
 		return null;
+	}
+	
+	public JsonObject toJSON()
+	{
+		JsonObjectBuilder builder = Json.createObjectBuilder();
+		builder
+			.add("autoId", autoId)
+			.add("id", id)
+			.add("chr", chr)
+			.add("pos", pos)
+			.add("ref", ref)
+			.add("alt", alt);
+		return builder.build();
 	}
 }

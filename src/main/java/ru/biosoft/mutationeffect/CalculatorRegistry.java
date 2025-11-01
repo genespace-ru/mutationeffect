@@ -8,7 +8,8 @@ import ru.biosoft.mutationeffect.calculators.DisruptedSpliceSiteCalc;
 import ru.biosoft.mutationeffect.calculators.ExonSkippingCalc;
 import ru.biosoft.mutationeffect.calculators.FunctionalRegion;
 import ru.biosoft.mutationeffect.calculators.LOFAreFrequentInPopulationCalc;
-import ru.biosoft.mutationeffect.calculators.NMD;
+import ru.biosoft.mutationeffect.calculators.NMDCalc;
+import ru.biosoft.mutationeffect.calculators.PVS1Calc;
 import ru.biosoft.mutationeffect.calculators.PercentOfProteinRemoved;
 import ru.biosoft.mutationeffect.calculators.PercentOfProteinRemovedBySpliceVariant;
 import ru.biosoft.mutationeffect.calculators.SpliceVariantIsCriticalToProteinFunction;
@@ -27,13 +28,14 @@ public class CalculatorRegistry {
 		result.add(new ExonSkippingCalc());
 		result.add(new FunctionalRegion());
 		result.add(new LOFAreFrequentInPopulationCalc());
-		result.add(new NMD());
+		result.add(new NMDCalc());
 		result.add(new PercentOfProteinRemoved());
 		result.add(new PercentOfProteinRemovedBySpliceVariant());
 		result.add(new SpliceVariantIsCriticalToProteinFunction());
 		result.add(new SpliceVariantLeadsToNMDCalc());
 		result.add(new SpliceVariantPreservesReadingFrameCalc());
 		result.add(new StartLoss());
+		result.add(new PVS1Calc());
 		return result;
 	}
 }

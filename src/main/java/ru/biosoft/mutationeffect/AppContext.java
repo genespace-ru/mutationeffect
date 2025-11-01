@@ -29,7 +29,7 @@ public class AppContext {
 	{
 		AppContext context = new AppContext();
 		
-		context.getLogger().addHandler(new ConsoleHandler());
+		//context.getLogger().addHandler(new ConsoleHandler());
 		
 		context.config = new Config();
 		context.config.initDefault();
@@ -37,4 +37,20 @@ public class AppContext {
 		
 		return context;
 	}
+	
+	public static AppContext commandLineContext() throws IOException
+	{
+		AppContext context = new AppContext();
+		
+		//context.getLogger().addHandler(new ConsoleHandler());
+		
+		context.config = new Config();
+		context.config.initDefault();
+		context.config.downloadMissingFiles(context);
+		
+		context.params = new UserParameters();
+		
+		return context;
+	}
+
 }

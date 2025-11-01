@@ -4,6 +4,6 @@ import javax.json.JsonValue;
 
 public interface JSONSerializable {
 
-	JsonValue toJSON();
-	void fromJSON(JsonValue jsonO);
+	default JsonValue toJSON() { throw new UnsupportedOperationException(); }
+	default void fromJSON(JsonValue json) { throw new UnsupportedOperationException(); };
 }

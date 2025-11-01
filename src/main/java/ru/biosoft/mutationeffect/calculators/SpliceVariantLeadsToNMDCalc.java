@@ -33,7 +33,7 @@ public class SpliceVariantLeadsToNMDCalc extends VariantAttributeCalculator {
 	
 	@Override
 	public void calculate(Variant v, Result r) throws Exception {
-		List<DisruptedSpliceSite> spliceSites = r.getAll(DisruptedSpliceSiteCalc.ATTR_NAME);
+		List<DisruptedSpliceSite> spliceSites = r.getAll(DisruptedSpliceSiteCalc.ATTR_NAME, DisruptedSpliceSite.class);
 		for(DisruptedSpliceSite dss : spliceSites )
 		{
 			boolean nmdOccurs = isUndergoNMD(dss);
@@ -79,7 +79,7 @@ public class SpliceVariantLeadsToNMDCalc extends VariantAttributeCalculator {
 			} else {
 				cdsSizes.add(exon.end - exon.start);
 				byte[] exonSeq = Arrays.copyOfRange(chrSeq, exon.start, exon.end);
-				if (!r.transcript.forwardStrand)
+				if (!dss.transcript.forwardStrand)
 					exonSeq = Fasta.rc(exonSeq);
 				try {
 					buffer.write(exonSeq);

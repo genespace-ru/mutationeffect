@@ -39,15 +39,13 @@ public class CrypticSpliceSiteCalc extends VariantAttributeCalculator {
 	
 	@Override
 	public void calculate(Variant v, Result r) throws Exception {
-		for (VariantAttribute<?> attr : r.variantAttributes)
-			if (attr.name.equals(DisruptedSpliceSiteCalc.ATTR_NAME)) {
-				DisruptedSpliceSite dss = (DisruptedSpliceSite) attr.value;
-				CrypticSpliceSite css = getCrypticSpliceSite(v, dss);
-				dss.crypticSpliceSite = css;
-				if(css.exists)
-					css.exists = isValidCrypticSpliceSite(dss, css);
-				r.variantAttributes.add(new VariantAttribute<>(ATTR_NAME, css));
-			}
+		for (DisruptedSpliceSite dss : r.getAll(DisruptedSpliceSiteCalc.ATTR_NAME, DisruptedSpliceSite.class)) {
+			CrypticSpliceSite css = getCrypticSpliceSite(v, dss);
+			dss.crypticSpliceSite = css;
+			if (css.exists)
+				css.exists = isValidCrypticSpliceSite(dss, css);
+			r.variantAttributes.add(new VariantAttribute<>(ATTR_NAME, css));
+		}
 	}
 
 	@Override
@@ -92,10 +90,7 @@ public class CrypticSpliceSiteCalc extends VariantAttributeCalculator {
 
 	public CrypticSpliceSite getCrypticSpliceSite(Variant var, DisruptedSpliceSite dss) {
 		
-		String chr = var.chr;
-		if (!chr.startsWith("chr"))
-			chr = "chr" + chr;// We use ucsc fasta file with chr1,... names
-		byte[] chrSeq = genome.chromosomes.get(chr);
+		byte[] chrSeq = genome.chromosomes.get(var.chr);
 		
 		CrypticSpliceSite ss = new CrypticSpliceSite();
 		ss.dss = dss;

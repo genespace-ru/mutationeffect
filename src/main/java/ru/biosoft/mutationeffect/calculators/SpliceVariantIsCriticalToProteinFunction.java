@@ -24,7 +24,7 @@ public class SpliceVariantIsCriticalToProteinFunction extends VariantAttributeCa
 
 	@Override
 	public void calculate(Variant v, Result r) throws Exception {
-		List<DisruptedSpliceSite> spliceSites = r.getAll(DisruptedSpliceSiteCalc.ATTR_NAME);
+		List<DisruptedSpliceSite> spliceSites = r.getAll(DisruptedSpliceSiteCalc.ATTR_NAME, DisruptedSpliceSite.class);
 		for(DisruptedSpliceSite dss : spliceSites )
 		{
 			FunctionalRegion.Result res = isCriticalToProteinFunctionDetail(v, dss);
@@ -39,9 +39,6 @@ public class SpliceVariantIsCriticalToProteinFunction extends VariantAttributeCa
 
 
 	private FunctionalRegion.Result isCriticalToProteinFunctionDetail(Variant v, DisruptedSpliceSite dss) throws Exception {
-		String chr = v.chr;
-		if (chr.startsWith("chr"))
-			chr = chr.substring("chr".length());
 		FunctionalRegion.Result result = new FunctionalRegion.Result();
 		
 		if(!dss.isDisrupted)
@@ -105,6 +102,6 @@ public class SpliceVariantIsCriticalToProteinFunction extends VariantAttributeCa
 
 		FunctionalRegion fr = new FunctionalRegion();
 		fr.init(context);
-		return fr.getFunctionalRegion(chr, start, end);
+		return fr.getFunctionalRegion(v.chr, start, end);
 	}
 }

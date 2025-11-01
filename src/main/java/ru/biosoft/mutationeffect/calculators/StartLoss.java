@@ -45,15 +45,12 @@ public class StartLoss extends VariantAttributeCalculator {
 	@Override
 	public void calculate(Variant v, Result r) throws Exception {
 		//This calculator only applicable to start loss variants
-		for(VariantAttribute<?> attr : r.variantAttributes)
-			if(attr.name.equals(VEPCalculator.ATTR_NAME))
-			{
-				VEPResult vepResult = (VEPResult) attr.value;
-				if(!vepResult.vepConsequence.equals("start_lost"))
-					continue;
-				knownAltStartCodons(vepResult, r);
-				findClosestPotentialInFrameStartCodon(vepResult, r);
-			}
+		for (VEPResult vepResult : r.getAll(VEPCalculator.ATTR_NAME, VEPResult.class)) {
+			if (!vepResult.vepConsequence.equals("start_lost"))
+				continue;
+			knownAltStartCodons(vepResult, r);
+			findClosestPotentialInFrameStartCodon(vepResult, r);
+		}
 	}
 
 	@Override
@@ -81,15 +78,12 @@ public class StartLoss extends VariantAttributeCalculator {
 		if(altStart.cDNAPos == -1)//No potential alt start codon
 			return;
 		
-		String chr = r.variant.chr;
-		if(chr.startsWith("chr"))
-			chr = chr.substring("chr".length());
 		
 		altStart.pathogenicVariantsUpstream = 0;
 		for(Interval i : altStart.intervalsBefore)
 			for(int x = i.start; x < i.end; x++)
 			{
-				String key = chr + ":" + x;
+				String key = r.variant.chr + ":" + x;
 				Double count = pathogenicVariants.pathogenicDict.get("count").get(key);
 				if(count != null)
 					altStart.pathogenicVariantsUpstream += count;
@@ -99,7 +93,7 @@ public class StartLoss extends VariantAttributeCalculator {
 	
 	static class AltStartCodon implements JSONSerializable
 	{
-		int cDNAPos = -1;
+		int cDNAPos = -1;//-1 indicates no alt start codon
 		int genomicPos = -1;
 		List<Interval> intervalsBefore = new ArrayList<>();
 		int pathogenicVariantsUpstream;

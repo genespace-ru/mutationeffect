@@ -10,7 +10,7 @@ import ru.biosoft.mutationeffect.calculators.DisruptedSpliceSiteCalc.DisruptedSp
 
 public class PercentOfProteinRemovedBySpliceVariant extends VariantAttributeCalculator {
 	
-	public static final String ATTR_NAME = "PercentOfProteinRemovedBySpliceVariant";
+	public static final String ATTR_NAME = "PercentOfProteinRemovedBySpliceVariant";//Double
 
 	@Override
 	public void init(AppContext context) throws Exception {
@@ -21,8 +21,8 @@ public class PercentOfProteinRemovedBySpliceVariant extends VariantAttributeCalc
 	
 	@Override
 	public void calculate(Variant v, Result r) throws Exception {
-		List<DisruptedSpliceSite> spliceSites = r.getAll(DisruptedSpliceSiteCalc.ATTR_NAME);
-		for(DisruptedSpliceSite dss : spliceSites )
+		List<DisruptedSpliceSite> spliceSites = r.getAll(DisruptedSpliceSiteCalc.ATTR_NAME, DisruptedSpliceSite.class);
+		for(DisruptedSpliceSite dss : spliceSites)
 		{
 			double percent = percentOfProteinRemoved(dss);
 			dss.percentOfProteinRemoved = percent;

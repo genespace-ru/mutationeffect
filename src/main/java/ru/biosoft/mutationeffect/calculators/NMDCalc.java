@@ -5,7 +5,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import javax.json.Json;
+import javax.json.JsonValue;
+
 import ru.biosoft.mutationeffect.AppContext;
+import ru.biosoft.mutationeffect.JSONSerializable;
 import ru.biosoft.mutationeffect.Variant;
 import ru.biosoft.mutationeffect.VariantAttribute;
 import ru.biosoft.mutationeffect.VariantAttributeCalculator;
@@ -15,9 +19,9 @@ import ru.biosoft.mutationeffect.calculators.vep.VEPResult;
 //Nonsense mediated decay.
 //TODO: handle multiple transcripts
 //TODO: per transcript results + summary result (anyNMD + allNMD)
-public class NMD extends VariantAttributeCalculator {
+public class NMDCalc extends VariantAttributeCalculator {
 	
-	public static final String ATTR_NAME = "isNMDTarget";//boolean, for stop_gained and frameshift variants
+	public static final String ATTR_NMD = "NMD";//NMD.class, for stop_gained and frameshift variants
 	
 	AppContext context;
 	
@@ -27,21 +31,29 @@ public class NMD extends VariantAttributeCalculator {
 		require(VEPCalculator.ATTR_NAME);
 	}
 	
+	public static class NMD implements JSONSerializable
+	{
+		public boolean isNMDTarget;
+		public VEPResult vep;//TODO: We should link to transcript and not to the vepResult
+
+		@Override
+		public JsonValue toJSON() {
+			return Json.createObjectBuilder()
+					.add("isNMDTarget", isNMDTarget)
+					.add("transcript", vep.transcriptId)
+					.build();
+		}
+	}
+	
 
 	@Override
 	public void calculate(Variant v, Result r) throws Exception {
-		boolean anyNMD = false;
-		for(VariantAttribute<?> attr : r.variantAttributes)
-			if(attr.name.equals(VEPCalculator.ATTR_NAME))
-			{
-				VEPResult vepResult = (VEPResult) attr.value;
-				Boolean isNMDTarget = isNMDTarget(vepResult, v);
-				if(isNMDTarget == null)
-					continue;
-				if(isNMDTarget)
-					anyNMD = true;
-			}
-		r.variantAttributes.add(new VariantAttribute<>(ATTR_NAME, anyNMD));
+		for (VEPResult vepResult : r.getAll(VEPCalculator.ATTR_NAME, VEPResult.class)) {
+			NMD nmd = new NMD();
+			nmd.vep = vepResult;
+			nmd.isNMDTarget = isNMDTarget(vepResult, v);
+			r.variantAttributes.add(new VariantAttribute<>(ATTR_NMD, nmd));
+		}
 	}
 
 
@@ -102,7 +114,7 @@ public class NMD extends VariantAttributeCalculator {
 
 	@Override
 	public String[] getCalculatedAttributeNames() {
-		return new String[] {ATTR_NAME};
+		return new String[] {ATTR_NMD};
 	}
 
 }

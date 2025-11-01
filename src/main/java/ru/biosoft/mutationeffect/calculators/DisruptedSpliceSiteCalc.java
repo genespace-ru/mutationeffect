@@ -3,6 +3,8 @@ package ru.biosoft.mutationeffect.calculators;
 import java.util.Arrays;
 import java.util.List;
 
+import javax.json.Json;
+import javax.json.JsonObjectBuilder;
 import javax.json.JsonValue;
 
 import ru.biosoft.mutationeffect.AppContext;
@@ -38,7 +40,7 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 		public String type;
 		public String index;
 		
-		
+		//transient data
 		public Transcript transcript;
 		public CrypticSpliceSite crypticSpliceSite;
 		public ExonSkipping exonSkipping;
@@ -48,14 +50,20 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 		
 		@Override
 		public JsonValue toJSON() {
-			// TODO Auto-generated method stub
-			return null;
+			JsonObjectBuilder builder = Json.createObjectBuilder()
+				.add("isDistupted", isDisrupted)
+				.add("maxentFoldChange", maxentFoldChange)
+				.add("maxentRefScore", maxentRefScore)
+				.add("maxentAltScore", maxentAltScore)
+				.add("type", type)
+				.add("index", index);
+			if(refseq != null)
+				builder.add("refseq", new String(refseq));
+			if(altseq != null)
+				builder.add("altseq", new String(altseq));
+			return builder.build();
 		}
-		@Override
-		public void fromJSON(JsonValue jsonO) {
-			// TODO Auto-generated method stub
-			
-		}
+
 	}
 	
 	Genome genome;
@@ -71,18 +79,16 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 	@Override
 	public void calculate(Variant v, Result r) throws Exception {
 		// "splice_donor", "splice_acceptor";
-		for (VariantAttribute<?> attr : r.variantAttributes)
-			if (attr.name.equals(VEPCalculator.ATTR_NAME)) {
-				VEPResult vep = (VEPResult) attr.value;
-				if (!vep.vepConsequence.equals("splice_donor") && !vep.vepConsequence.equals("splice_acceptor"))
-					continue;
-				DisruptedSpliceSite res = parse(vep);
-				calcMaxEntScore(res);
-				isSpliceSiteDisrupted(res);
-				res.transcript = vep.transcript;
-				
-				r.variantAttributes.add(new VariantAttribute<>(ATTR_NAME, res));
-			}
+		for (VEPResult vep : r.getAll(VEPCalculator.ATTR_NAME, VEPResult.class)) {
+			if (!vep.vepConsequence.equals("splice_donor") && !vep.vepConsequence.equals("splice_acceptor"))
+				continue;
+			DisruptedSpliceSite res = parse(vep);
+			calcMaxEntScore(res);
+			isSpliceSiteDisrupted(res);
+			res.transcript = vep.transcript;
+
+			r.variantAttributes.add(new VariantAttribute<>(ATTR_NAME, res));
+		}
 	}
 
 	@Override
@@ -128,10 +134,7 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 		// extract refseq and altseq of splice site
 		
 		DisruptedSpliceSite spliceSite = new DisruptedSpliceSite();
-		String chr = r.variant.chr;
-		if (!chr.startsWith("chr"))
-			chr = "chr" + chr;// We use ucsc fasta file with chr1,... names
-		byte[] chrSeq = genome.chromosomes.get(chr);
+		byte[] chrSeq = genome.chromosomes.get(r.variant.chr);
 
 		List<Interval> introns = r.transcript.getIntrons();
 		for (int intronIdx = 0; intronIdx < introns.size(); intronIdx++) {
@@ -267,6 +270,8 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 	
 
 	public static void formatAcceptor(byte[] seq) {
+		if(seq == null)
+			return;
 		for (int i = 0; i < seq.length; i++) {
 			byte c = seq[i];
 			if (i >= ACCEPTOR_INTRON - 2 && i < ACCEPTOR_INTRON)
@@ -278,6 +283,8 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 	}
 
 	public static void formatDonor(byte[] seq) {
+		if(seq == null)
+			return;
 		for (int i = 0; i < seq.length; i++) {
 			byte c = seq[i];
 			if (i >= DONOR_EXON && i < DONOR_EXON + 2)

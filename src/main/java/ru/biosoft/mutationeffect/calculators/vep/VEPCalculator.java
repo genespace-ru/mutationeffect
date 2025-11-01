@@ -8,6 +8,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -55,6 +56,10 @@ public class VEPCalculator extends VariantAttributeCalculator {
 	}
 
 	
+	@Override
+	public void calculate(Variant v, Result r) throws Exception {
+		throw new UnsupportedOperationException();
+	}
 	
 	@Override
 	public void calculateBatch(List<Variant> vs, List<Result> rs) throws Exception {
@@ -77,9 +82,12 @@ public class VEPCalculator extends VariantAttributeCalculator {
 			Variant v = vs.get(i);
 			Result r = rs.get(i);
 			List<VEPResult> vResults = byVarId.get(String.valueOf(v.autoId));
+			if(vResults == null)//no vep results for v
+				continue;
 			for(VEPResult vr : vResults)
 			{
 				VariantAttribute<VEPResult> attr = new VariantAttribute<>(ATTR_NAME, vr);
+				attr.error = vr.error;
 				r.variantAttributes.add(attr);
 			}
 		}
@@ -178,39 +186,43 @@ public class VEPCalculator extends VariantAttributeCalculator {
 		List<VEPResult> filteredVEPResults = new ArrayList<>();
 		for(List<VEPResult> rs : allVEPResuls.values())
 		{
-			List<VEPResult> finalChoose = new ArrayList<>();
+			VEPResult finalVEPResult = null;
 			for(VEPResult r : rs)
 			{
-				String mainTranscript = dataGeneTrans.gene2Trans.get(r.geneSymbol);
-				if(mainTranscript == null)
-				{
-					context.getLogger().warning("No main transcript for gene " + r.geneSymbol);
-					continue;
-				}
-				String transcriptNoVersion = r.transcriptId.split("[.]")[0];
-				String mainTranscriptNoVersion = mainTranscript.split("[.]")[0];
-				if(r.transcriptId.equals( mainTranscript ) 
-				  || transcriptNoVersion.equals( mainTranscriptNoVersion ))
-					finalChoose.add(r);
+				if(r.error != null)
+					finalVEPResult = r;//propagate error
 			}
-			VEPResult finalVEPResult = null;
-			if(finalChoose.size() > 1)
-			{
-				for(VEPResult r : finalChoose)
-					if(r.pick.equals("1"))
-						finalVEPResult = r;//What if many picked transcripts? Better to check it than selecting arbitrary result
-				if(finalVEPResult == null)
-				{
-					finalVEPResult = finalChoose.get(0);//Why there is no pick? Better to throw exception.
-					context.getLogger().warning("No 'pick' attribute for " + finalVEPResult.variationId +", will select arbitrary VEP result");
+			if (finalVEPResult == null) {
+				List<VEPResult> finalChoose = new ArrayList<>();
+				for (VEPResult r : rs) {
+					String mainTranscript = dataGeneTrans.gene2Trans.get(r.geneSymbol);
+					if (mainTranscript == null) {
+						context.getLogger().warning("No main transcript for gene " + r.geneSymbol);
+						continue;
+					}
+					String transcriptNoVersion = r.transcriptId.split("[.]")[0];
+					String mainTranscriptNoVersion = mainTranscript.split("[.]")[0];
+					if (r.transcriptId.equals(mainTranscript) || transcriptNoVersion.equals(mainTranscriptNoVersion))
+						finalChoose.add(r);
 				}
-			}else if(finalChoose.size() == 1)
-			{
-				finalVEPResult = finalChoose.get(0);
-			}else
-			{
-				finalVEPResult = rs.get(0);//arbitrary selection???
-				context.getLogger().warning("No VEP results for main transcript, variant_id= " + finalVEPResult.variationId +", will select arbitrary VEP result");
+
+				if (finalChoose.size() > 1) {
+					for (VEPResult r : finalChoose)
+						if (r.pick.equals("1"))
+							finalVEPResult = r;// What if many picked transcripts? Better to check it than selecting
+												// arbitrary result
+					if (finalVEPResult == null) {
+						finalVEPResult = finalChoose.get(0);// Why there is no pick? Better to throw exception.
+						context.getLogger().warning("No 'pick' attribute for " + finalVEPResult.variationId
+								+ ", will select arbitrary VEP result");
+					}
+				} else if (finalChoose.size() == 1) {
+					finalVEPResult = finalChoose.get(0);
+				} else {
+					finalVEPResult = rs.get(0);// arbitrary selection???
+					context.getLogger().warning("No VEP results for main transcript, variant_id= "
+							+ finalVEPResult.variationId + ", will select arbitrary VEP result");
+				}
 			}
 			filteredVEPResults.add(finalVEPResult);
 		}
@@ -249,15 +261,12 @@ public class VEPCalculator extends VariantAttributeCalculator {
 				vep.intron = parts[colIdx.get("INTRON")];
 				vep.variant = snpsById.get(vep.variationId);
 				if (vep.variant == null)
-					throw new AssertionError();
+					vep.error = new RuntimeException("Unexpected variant id in VEP results: " + vep.variationId);
 				if (vep.transcriptId.equals("-"))// ignore intergenic variants reported by VEP
 					continue;
 				vep.transcript = genes.byTranscriptId.get(vep.transcriptId);
 				if(vep.transcript == null)
-				{
-					context.getLogger().warning("Unknown transcript " + vep.transcriptId);
-					continue;
-				}
+					vep.error = new RuntimeException("Unknown transcript in VEP result: " + vep.transcriptId);
 				//TODO: fixGeneSymbol(vep);
 				vepResultsByVarId.computeIfAbsent(vep.variationId, k -> new ArrayList<>()).add(vep);
 			}

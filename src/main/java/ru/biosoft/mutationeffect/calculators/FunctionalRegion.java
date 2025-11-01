@@ -41,13 +41,11 @@ public class FunctionalRegion extends VariantAttributeCalculator {
 	
 	@Override
 	public void calculate(Variant v, VariantAttributeCalculator.Result r) throws Exception {
-		for(VariantAttribute<?> attr : r.variantAttributes)
-			if(attr.name.equals(VEPCalculator.ATTR_NAME))
-			{
-				VEPResult vepResult = (VEPResult) attr.value;
-				Result functionalRegionResult = getFunctionalRegion(vepResult);
-				r.variantAttributes.add(new VariantAttribute<>(ATTR_NAME, functionalRegionResult));
-			}
+		for(VEPResult vepResult : r.getAll(VEPCalculator.ATTR_NAME, VEPResult.class))
+		{
+			Result functionalRegionResult = getFunctionalRegion(vepResult);
+			r.variantAttributes.add(new VariantAttribute<>(ATTR_NAME, functionalRegionResult));
+		}
 	}
 	
 	
@@ -59,7 +57,7 @@ public class FunctionalRegion extends VariantAttributeCalculator {
 	public static class Result implements JSONSerializable
 	{
 		public boolean isFunctional;
-		public String description;
+		public String description = "";
 		@Override
 		public JsonValue toJSON() {
 			return Json.createObjectBuilder()
@@ -80,7 +78,7 @@ public class FunctionalRegion extends VariantAttributeCalculator {
 		if(r.transcript.gene.equals("CDH1"))
 		{
 			Result res = new Result();
-			res.isFunctional = NMD.get_pHGVS_termination(r.hgvs_p) <= 836;
+			res.isFunctional = NMDCalc.get_pHGVS_termination(r.hgvs_p) <= 836;
 			if(res.isFunctional)
 				res.description = "<a href=\"https://www.ncbi.nlm.nih.gov/pubmed/30311375\">CDH1 gene-specific criteria</a>: " +
                 "Truncations in NMD-resistant zone located upstream the most 3′ well-characterized " +
@@ -94,9 +92,6 @@ public class FunctionalRegion extends VariantAttributeCalculator {
 		}
 		
 		
-		String chrom = r.variant.chr;
-		if(chrom.startsWith("chr"))
-			chrom = chrom.substring("chr".length());
 		int start,end;
 		
 		if (r.vepConsequence.equals("stop_gained") || r.vepConsequence.equals("frameshift")) {
@@ -113,12 +108,10 @@ public class FunctionalRegion extends VariantAttributeCalculator {
 			start = r.variant.pos-1;
 			end = r.variant.pos-1 + r.variant.ref.length();
 		}
-		return getFunctionalRegion(chrom, start, end);
+		return getFunctionalRegion(r.variant.chr, start, end);
 	}
 
 	public Result getFunctionalRegion(String chrom, int start, int end) {
-		if(!chrom.startsWith("chr"))
-			chrom = "chr"+chrom;
 		Result res = new Result();
 		List<BedFile.Item> domains = this.domain.data.index.queryOverlapping(chrom, start, end-1);
 		List<BedFile.Item> hotspots = this.hotspot.data.index.queryOverlapping(chrom, start, end-1);

@@ -44,13 +44,14 @@ public class VEPResult implements JSONSerializable {
 	//extra data
 	public Variant variant;
 	public Transcript transcript;
+	public Exception error;
 
 	@Override
 	public JsonValue toJSON() {
 		JsonObjectBuilder builder = Json.createObjectBuilder()
 				.add("geneSymbol", geneSymbol)
 		        .add("transcriptId", transcriptId)
-		        .add("canonicl", canonical)
+		        .add("canonical", canonical)
 		        .add("pick", pick)
 		        .add("consequence", vepConsequence)
 		        .add("hgvs_c", hgvs_c)

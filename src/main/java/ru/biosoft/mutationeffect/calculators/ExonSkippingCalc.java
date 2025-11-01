@@ -3,7 +3,12 @@ package ru.biosoft.mutationeffect.calculators;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.json.Json;
+import javax.json.JsonObjectBuilder;
+import javax.json.JsonValue;
+
 import ru.biosoft.mutationeffect.AppContext;
+import ru.biosoft.mutationeffect.JSONSerializable;
 import ru.biosoft.mutationeffect.Variant;
 import ru.biosoft.mutationeffect.VariantAttribute;
 import ru.biosoft.mutationeffect.VariantAttributeCalculator;
@@ -20,30 +25,40 @@ public class ExonSkippingCalc extends VariantAttributeCalculator {
 		require(CrypticSpliceSiteCalc.ATTR_NAME);
 	}
 	
-	static class ExonSkipping
+	public static class ExonSkipping implements JSONSerializable
 	{
 		boolean occurs=false;
 		int skippedExonId=-1;//one based
 		int skippedCodingLength=0;
 		DisruptedSpliceSite dss;
+		
+		@Override
+		public JsonValue toJSON() {
+			JsonObjectBuilder builder = Json.createObjectBuilder()
+					.add("occurs", occurs);
+			if(occurs)
+				builder
+					.add("skippedExonId", skippedExonId)
+					.add("skippedCodingLength", skippedCodingLength);
+			return builder.build();
+		}
+		
 	}
 	
 	@Override
 	public void calculate(Variant v, Result r) throws Exception {
-		for(VariantAttribute<?> attr : r.variantAttributes)
-			if(attr.name.equals(CrypticSpliceSiteCalc.ATTR_NAME))
-			{
-				CrypticSpliceSite css = (CrypticSpliceSite) attr.value;
-				DisruptedSpliceSite dss = css.dss;
-				ExonSkipping exonSkipping = new ExonSkipping();
-				dss.exonSkipping = exonSkipping;
-				//Why we assume that absence of splice site leads to exon skipping? what if intron retention???
-				exonSkipping.occurs = dss.isDisrupted && !css.exists;
-				exonSkipping.skippedExonId = getSkippedExonId(dss);
-				exonSkipping.skippedCodingLength = getSkippedCodingLength(dss.transcript, exonSkipping.skippedExonId);
-				exonSkipping.dss = dss;
-				r.variantAttributes.add( new VariantAttribute<>(ATTR_NAME, exonSkipping) );
-			}
+		for (CrypticSpliceSite css : r.getAll(CrypticSpliceSiteCalc.ATTR_NAME, CrypticSpliceSite.class)) {
+			DisruptedSpliceSite dss = css.dss;
+			ExonSkipping exonSkipping = new ExonSkipping();
+			dss.exonSkipping = exonSkipping;
+			// Why we assume that absence of splice site leads to exon skipping? what if
+			// intron retention???
+			exonSkipping.occurs = dss.isDisrupted && !css.exists;
+			exonSkipping.skippedExonId = getSkippedExonId(dss);
+			exonSkipping.skippedCodingLength = getSkippedCodingLength(dss.transcript, exonSkipping.skippedExonId);
+			exonSkipping.dss = dss;
+			r.variantAttributes.add(new VariantAttribute<>(ATTR_NAME, exonSkipping));
+		}
 	}
 	
 	

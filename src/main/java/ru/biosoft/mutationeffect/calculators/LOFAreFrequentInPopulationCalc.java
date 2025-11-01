@@ -32,13 +32,10 @@ public class LOFAreFrequentInPopulationCalc extends VariantAttributeCalculator {
 	
 	@Override
 	public void calculate(Variant v, Result r) throws Exception {
-		for(VariantAttribute<?> attr : r.variantAttributes)
-			if(attr.name.equals(VEPCalculator.ATTR_NAME))
-			{
-				VEPResult vepResult = (VEPResult) attr.value;
-				LOFAreFrequentInPopulation result = getExonLOFPopmaxInfo(vepResult);
-				r.variantAttributes.add(new VariantAttribute<>(ATTR_NAME, result));
-			}
+		for (VEPResult vepResult : r.getAll(VEPCalculator.ATTR_NAME, VEPResult.class)) {
+			LOFAreFrequentInPopulation result = getExonLOFPopmaxInfo(vepResult);
+			r.variantAttributes.add(new VariantAttribute<>(ATTR_NAME, result));
+		}
 	}
 	
 	
@@ -70,10 +67,7 @@ public class LOFAreFrequentInPopulationCalc extends VariantAttributeCalculator {
 		LOFAreFrequentInPopulation res = new LOFAreFrequentInPopulation();
 		int start = r.variant.pos - 5;
 		int end = r.variant.pos + 5;
-		String chrom = r.variant.chr;
-		if(!chrom.startsWith("chr"))
-			chrom = "chr"+ r.variant.chr;
-		List<BedFile.Item> items = exonLOFPopMax.data.index.queryOverlapping(chrom, start, end-1);
+		List<BedFile.Item> items = exonLOFPopMax.data.index.queryOverlapping(r.variant.chr, start, end-1);
 		if(items.size() > 0)
 		{
 			BedFile.Item item = items.get(0);//Use only one match???
