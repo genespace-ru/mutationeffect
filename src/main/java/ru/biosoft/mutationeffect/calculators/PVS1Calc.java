@@ -62,10 +62,10 @@ public class PVS1Calc extends VariantAttributeCalculator {
 	
 
 	public static class PVS1Result  implements JSONSerializable{
-		String criterion = "na";
-		ACMGStrength strength_raw = ACMGStrength.UNSET;
-		ACMGStrength strength = ACMGStrength.UNSET;
-		String geneId;
+		public String criterion = "na";
+		public ACMGStrength strength_raw = ACMGStrength.UNSET;
+		public ACMGStrength strength = ACMGStrength.UNSET;
+		public String geneId;
 		
 		@Override
 		public JsonValue toJSON() {

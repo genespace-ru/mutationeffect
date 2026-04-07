@@ -44,11 +44,12 @@ public class VCFReader {
 			{
 				Variant v = new Variant();
 				v.chr = chr;
-				v.pos = pos;
-				v.ref = ref;
-				v.alt = singleAlt;
+				v.pos = pos-1;//make it zero based
+				v.ref = ref.toUpperCase();
+				v.alt = singleAlt.toUpperCase();
 				v.id = id;
 				v.autoId = ++lastId;
+				v.trimPadding();
 				String msg = v.validate();
 				if(msg != null)
 				{

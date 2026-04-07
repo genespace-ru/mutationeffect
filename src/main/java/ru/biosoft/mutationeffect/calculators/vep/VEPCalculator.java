@@ -109,7 +109,7 @@ public class VEPCalculator extends VariantAttributeCalculator {
 		for(Variant r : snps)
 		{
 			writer.append(r.chr).append('\t')
-			.append(String.valueOf(r.pos)).append('\t')
+			.append(String.valueOf(r.pos+1)).append('\t')
 			.append(String.valueOf(r.autoId)).append('\t')
 			.append(r.ref).append('\t')
 			.append(r.alt).append('\t')

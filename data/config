@@ -5,6 +5,7 @@ genome.chrom_naming=refseq
 #genes=MANE.GRCh38.v1.4.refseq_genomic.gff.gz
 genes.url=https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_genomic.gtf.gz
 genes=GCF_000001405.40_GRCh38.p14_genomic.gtf.gz
+genes.chrom_naming=refseq
 genes_autopvs1=ncbiRefSeq_hg38.gpe
 genetrans_autopvs1=clinvar_trans_stats.tsv
 domain_autopvs1=functional_domains_hg38.bed

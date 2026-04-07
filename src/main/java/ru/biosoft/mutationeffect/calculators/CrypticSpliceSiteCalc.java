@@ -101,7 +101,7 @@ public class CrypticSpliceSiteCalc extends VariantAttributeCalculator {
 				ss.pos = dss.refseq_start + o * d;// zero based
 				if (dss.type.equals("donor")) {
 					ss.context = Arrays.copyOfRange(chrSeq, ss.pos, ss.pos + 9);
-					int alt_index = var.pos - ss.pos - 1;
+					int alt_index = var.pos - ss.pos;
 					if (0 < alt_index && alt_index < 9) {//Incorrect check of overlap if variant is deletion???
 						// ???incorrect if alt.length != ref.length or alt.length > 1
 						String spliceContextAlt = new String(ss.context, 0, alt_index) + var.alt;
@@ -129,13 +129,18 @@ public class CrypticSpliceSiteCalc extends VariantAttributeCalculator {
 					String core = new String(ss.context, 3, 2);
 					String refCore = new String(dss.refseq, 3, 2);
 					if ((core.equals("GT") || core.equals(refCore)) && ss.maxentscore > 1
-							&& (ss.maxentscore > DisruptedSpliceSiteCalc.DONOR_THRESHOLD
+							&& (ss.maxentscore > DisruptedSpliceSiteCalc.DONOR_THRESHOLD //should be >= to be in concordance with DisruptedSpliceSiteCalc?
 									|| ss.maxentscore / dss.maxentRefScore >= DisruptedSpliceSiteCalc.PERCENT_THRESHOLD)) {
 						return ss;
+						
+						/*
+					if((!core.equals("GT") && !core.equals(refCore)) || (ss.maxentscore <= 1)
+							||(ss.maxentscore <= DisruptedSpliceSiteCalc.DONOR_THRESHOLD && ss.maxentscore / dss.maxentRefScore < DisruptedSpliceSiteCalc.PERCENT_THRESHOLD ))
+							*/
 					}
 				} else if (dss.type.equals("acceptor")) {
 					ss.context = Arrays.copyOfRange(chrSeq, ss.pos, ss.pos + 23);
-					int alt_index = var.pos - ss.pos - 1;
+					int alt_index = var.pos - ss.pos;
 					if (0 < alt_index && alt_index < 23) {
 						// ???incorrect if alt.length != ref.length or alt.length > 1
 						String spliceContextAlt = new String(ss.context, 0, alt_index) + var.alt;
@@ -179,7 +184,7 @@ public class CrypticSpliceSiteCalc extends VariantAttributeCalculator {
 				exonId--;// make it zero based
 				List<Interval> exons = getCrypticCodingExons(css, dss);
 				Interval crypticExon = exons.get(exonId);
-				if (crypticExon != null && crypticExon.start < crypticExon.end)
+				if (crypticExon != null && crypticExon.from <= crypticExon.to)
 					return true;
 			}
 		}
@@ -218,11 +223,11 @@ public class CrypticSpliceSiteCalc extends VariantAttributeCalculator {
 			return codingExons;
 		if ((dss.transcript.forwardStrand && dss.type.equals("donor"))
 				|| (!dss.transcript.forwardStrand && dss.type.equals("acceptor")))
-			codingExons.get(exonId).end = css.pos + 3;
+			codingExons.get(exonId).to = css.pos + 3 - 1;
 		else if (dss.type.equals("acceptor"))
-			codingExons.get(exonId).start = css.pos + 20;
+			codingExons.get(exonId).from = css.pos + 20;
 		else
-			codingExons.get(exonId).start = css.pos + 6;
+			codingExons.get(exonId).from = css.pos + 6;
 		return codingExons;
 	}
 }

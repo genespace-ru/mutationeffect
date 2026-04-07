@@ -65,8 +65,8 @@ public class LOFAreFrequentInPopulationCalc extends VariantAttributeCalculator {
 	
 	private LOFAreFrequentInPopulation getExonLOFPopmaxInfo(VEPResult r) {
 		LOFAreFrequentInPopulation res = new LOFAreFrequentInPopulation();
-		int start = r.variant.pos - 5;
-		int end = r.variant.pos + 5;
+		int start = r.variant.pos - 5;//Here for compatibility with original autopvs1 we should start=r.variant.pos+1-5
+		int end = r.variant.pos + 5;//Here for compatibility with original autopvs1 we should end=r.variant.pos+1+5
 		List<BedFile.Item> items = exonLOFPopMax.data.index.queryOverlapping(r.variant.chr, start, end-1);
 		if(items.size() > 0)
 		{

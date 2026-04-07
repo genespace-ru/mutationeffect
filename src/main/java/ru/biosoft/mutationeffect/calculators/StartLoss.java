@@ -28,6 +28,8 @@ import ru.biosoft.mutationeffect.data.autopvs1.PathogenicVariants;
 public class StartLoss extends VariantAttributeCalculator {
 	
 	public static final String ATTR1_NAME = "ClosestPotentialInFrameStartCodon";//AltStartCodon.class, only if found
+	
+	//Indicates that affected gene (by this start loss variant) have other (alternative) translation start sites.
 	public static final String ATTR2_NAME = "KnownAltStartCodons";//boolean, always for start_lost variant
 	
 	Genome genome;
@@ -81,7 +83,7 @@ public class StartLoss extends VariantAttributeCalculator {
 		
 		altStart.pathogenicVariantsUpstream = 0;
 		for(Interval i : altStart.intervalsBefore)
-			for(int x = i.start; x < i.end; x++)
+			for(int x = i.from; x <= i.to; x++)
 			{
 				String key = r.variant.chr + ":" + x;
 				Double count = pathogenicVariants.pathogenicDict.get("count").get(key);
@@ -138,12 +140,12 @@ public class StartLoss extends VariantAttributeCalculator {
 			{
 				for(Interval i : cdsList)
 				{
-					cdsSizeTmp += i.end - i.start;
+					cdsSizeTmp += i.getLength();
 					if(cdsSizeTmp > altStartCodon)
 					{
-						genomicPos = i.end - (cdsSizeTmp - altStartCodon);
-						if(i.start < genomicPos)
-							altStartInterval.add(new Interval(i.start, genomicPos));
+						genomicPos = i.to + 1 - (cdsSizeTmp - altStartCodon);
+						if(i.from < genomicPos)
+							altStartInterval.add(new Interval(i.from, genomicPos - 1));
 						break;
 					}else
 						altStartInterval.add(i);
@@ -153,12 +155,12 @@ public class StartLoss extends VariantAttributeCalculator {
 				Collections.reverse(cdsList);
 				for(Interval i : cdsList)
 				{
-					cdsSizeTmp += i.end - i.start;
+					cdsSizeTmp += i.getLength();
 					if( cdsSizeTmp > altStartCodon)
 					{
-						genomicPos = i.start + (cdsSizeTmp - altStartCodon)-1;
-						if(genomicPos+1 < i.end)
-							altStartInterval.add(new Interval(genomicPos+1, i.end));
+						genomicPos = i.from + (cdsSizeTmp - altStartCodon)-1;
+						if(genomicPos < i.to)
+							altStartInterval.add(new Interval(genomicPos+1, i.to));
 						break;
 					}else
 						altStartInterval.add(i);

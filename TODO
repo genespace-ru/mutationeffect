@@ -27,3 +27,13 @@
   Пример exon skipping https://www.sciencedirect.com/science/article/pii/S0006497120508793
   donor splice-site mutations occurring in a rapidly spliced intron with respect to upstream introns lead preferentially to exon skipping, while donor splice-site mutations in later-spliced introns lead to intron inclusion or cryptic splice-site utilization.
   https://pmc.ncbi.nlm.nih.gov/articles/PMC6060985/
+
+31. Принцип "Exon is present in biologically relevant transcript" применяется только при NMD, почему?
+    Например stop_gain мутация в альтернативном экзоне без NMD -> основной транскрипт не изменен.
+32. Использование одного "biologically relevant transcript" приводит к тому что "Exon is present in biologically relevant transcript" всегда true
+33. Не пояснения о каком экзоне идет речь в "Exon is present in biologically relevant transcript"
+
+34 Deletion branch in PVS1 paper is just a copy of Splice-Site branch (except full gene deletion)
+35. Full gene deletion -> PVS1. But what about almost full gene deletion??? Should we actually access NMD in this case? (when actually transcription of gene will not occurs)
+36. Принцип "Pathogenic variant occurs in deleted region" применяется только в start_loss (и то только в одной ветке)
+    Почему не применяется на ровне с "Protein functional region" и "Lof variant frequency in population" 

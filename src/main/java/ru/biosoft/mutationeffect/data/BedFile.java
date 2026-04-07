@@ -18,7 +18,7 @@ public class BedFile {
 	public static class Item
 	{
 		public String chrom;
-		public int start, end;
+		public int start, end;//zero based [start,end)
 		public String name;
 	}
 	public List<Item> items = new ArrayList<>();

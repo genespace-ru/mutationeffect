@@ -126,8 +126,8 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 	static final int DONOR_INTRON = 6;
 	static final int ACCEPTOR_EXON = 3;
 	static final int ACCEPTOR_INTRON = 20;
-	static final double PERCENT_THRESHOLD = 0.7;
-	static final double DONOR_THRESHOLD = 3;
+	public static final double PERCENT_THRESHOLD = 0.7;
+	public static final double DONOR_THRESHOLD = 3;
 	static final double ACCEPTOR_THRESHOLD = 3;
 
 	private DisruptedSpliceSite parse(VEPResult r) {
@@ -139,23 +139,24 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 		List<Interval> introns = r.transcript.getIntrons();
 		for (int intronIdx = 0; intronIdx < introns.size(); intronIdx++) {
 			Interval intron = introns.get(intronIdx);
-			for (int pos = r.variant.pos; pos < r.variant.pos + r.variant.ref.length(); pos++) {// in the case of
+			for (int pos = r.variant.pos+1; pos < r.variant.pos+1 + r.variant.ref.length(); pos++) {// in the case of
 																								// insertion/deletion
 																								// first pos actually
 																								// not changed
 																								// (according to VCF
 																								// specification) ???
 				// pos is one-based, intron is zero based [start,end)
-				int distanceToIntronStart = (pos - 1) - intron.start;
-				int distanceToIntronEnd = (pos - 1) - (intron.end - 1);
+				int distanceToIntronStart = (pos - 1) - intron.from;
+				int distanceToIntronEnd = (pos - 1) - intron.to;
 				if (r.transcript.forwardStrand) {
 					// Why we search for overlap with a whole splicing site, when PVS1 should only
-					// consider mutation of 2-base region of intron??? (this filtering done by VEP)
+					// consider mutation of 2-base region of intron??? (But this filtering done by VEP)
+					//TODO: error here??? maxent needs 3bases from exon and 6 bases from intron, but here we take 2 bases from intron and 7 bases from exon
 					if (distanceToIntronStart > -DONOR_EXON && distanceToIntronStart <= DONOR_INTRON)// [-2,-1,0,1,2,3,4,5,6]
 					{
 						spliceSite.type = "donor";
-						spliceSite.refseq_start = intron.start - DONOR_EXON;
-						spliceSite.refseq_end = intron.start + DONOR_INTRON;
+						spliceSite.refseq_start = intron.from - DONOR_EXON;
+						spliceSite.refseq_end = intron.from + DONOR_INTRON;
 						spliceSite.refseq = Arrays.copyOfRange(chrSeq, spliceSite.refseq_start, spliceSite.refseq_end);
 
 						if (r.variant.ref.length() > 1 || r.variant.alt.length() > 1)// ins or del overlap splice site
@@ -165,7 +166,7 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 						} else {
 							// single nucleotide variant
 							spliceSite.altseq = Arrays.copyOfRange(chrSeq, spliceSite.refseq_start, spliceSite.refseq_end);
-							spliceSite.altseq[r.variant.pos - 1 - spliceSite.refseq_start] = (byte) r.variant.alt.charAt(0);
+							spliceSite.altseq[r.variant.pos - spliceSite.refseq_start] = (byte) r.variant.alt.charAt(0);
 						}
 
 						if (distanceToIntronStart >= 0)
@@ -176,8 +177,8 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 					}
 					if (-ACCEPTOR_INTRON < distanceToIntronEnd && distanceToIntronEnd <= ACCEPTOR_EXON) {
 						spliceSite.type = "acceptor";
-						spliceSite.refseq_start = intron.end - ACCEPTOR_INTRON;
-						spliceSite.refseq_end = intron.end + ACCEPTOR_EXON;
+						spliceSite.refseq_start = intron.to+1 - ACCEPTOR_INTRON;
+						spliceSite.refseq_end = intron.to+1 + ACCEPTOR_EXON;
 						spliceSite.refseq = Arrays.copyOfRange(chrSeq, spliceSite.refseq_start, spliceSite.refseq_end);
 
 						if (r.variant.ref.length() > 1 || r.variant.alt.length() > 1)// ins or del overlap splice site
@@ -187,7 +188,7 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 						} else {
 							// single nucleotide variant
 							spliceSite.altseq = Arrays.copyOfRange(chrSeq, spliceSite.refseq_start, spliceSite.refseq_end);
-							spliceSite.altseq[r.variant.pos - 1 - spliceSite.refseq_start] = (byte) r.variant.alt.charAt(0);
+							spliceSite.altseq[r.variant.pos - spliceSite.refseq_start] = (byte) r.variant.alt.charAt(0);
 						}
 
 						if (distanceToIntronEnd > 0)
@@ -203,8 +204,8 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 				{
 					if (-ACCEPTOR_EXON <= distanceToIntronStart && distanceToIntronStart < ACCEPTOR_INTRON) {
 						spliceSite.type = "acceptor";
-						spliceSite.refseq_start = intron.start - ACCEPTOR_EXON;
-						spliceSite.refseq_end = intron.start + ACCEPTOR_INTRON;
+						spliceSite.refseq_start = intron.from - ACCEPTOR_EXON;
+						spliceSite.refseq_end = intron.from + ACCEPTOR_INTRON;
 						spliceSite.refseq = Fasta.rc(Arrays.copyOfRange(chrSeq, spliceSite.refseq_start, spliceSite.refseq_end));
 						if (r.variant.ref.length() > 1 || r.variant.alt.length() > 1)// ins or del overlap splice site
 						{
@@ -213,7 +214,7 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 						} else {
 							// single nucleotide variant
 							spliceSite.altseq = Arrays.copyOfRange(chrSeq, spliceSite.refseq_start, spliceSite.refseq_end);
-							spliceSite.altseq[r.variant.pos - 1 - spliceSite.refseq_start] = (byte) r.variant.alt.charAt(0);
+							spliceSite.altseq[r.variant.pos - spliceSite.refseq_start] = (byte) r.variant.alt.charAt(0);
 							spliceSite.altseq = Fasta.rc(spliceSite.altseq);
 						}
 
@@ -227,8 +228,8 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 					}
 					if (-DONOR_INTRON < distanceToIntronEnd && distanceToIntronEnd <= DONOR_EXON) {
 						spliceSite.type = "donor";
-						spliceSite.refseq_start = intron.end - DONOR_INTRON;
-						spliceSite.refseq_end = intron.end + DONOR_EXON;
+						spliceSite.refseq_start = intron.to+1 - DONOR_INTRON;
+						spliceSite.refseq_end = intron.to+1 + DONOR_EXON;
 						spliceSite.refseq = Arrays.copyOfRange(chrSeq, spliceSite.refseq_start, spliceSite.refseq_end);
 						spliceSite.refseq = Fasta.rc(spliceSite.refseq);
 						if (r.variant.ref.length() > 1 || r.variant.alt.length() > 1)// ins or del overlap splice site
@@ -238,7 +239,7 @@ public class DisruptedSpliceSiteCalc extends VariantAttributeCalculator {
 						} else {
 							// single nucleotide variant
 							spliceSite.altseq = Arrays.copyOfRange(chrSeq, spliceSite.refseq_start, spliceSite.refseq_end);
-							spliceSite.altseq[r.variant.pos - 1 - spliceSite.refseq_start] = (byte) r.variant.alt.charAt(0);
+							spliceSite.altseq[r.variant.pos - spliceSite.refseq_start] = (byte) r.variant.alt.charAt(0);
 							spliceSite.altseq = Fasta.rc(spliceSite.altseq);
 						}
 

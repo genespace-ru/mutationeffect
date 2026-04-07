@@ -96,17 +96,17 @@ public class FunctionalRegion extends VariantAttributeCalculator {
 		
 		if (r.vepConsequence.equals("stop_gained") || r.vepConsequence.equals("frameshift")) {
 			if (r.transcript.forwardStrand) {
-				start = r.variant.pos - 1;// make it zero-based as in bed file
+				start = r.variant.pos;// make it zero-based as in bed file
 				end = r.transcript.cdsEnd;
 			} else {
 				start = r.transcript.cdsStart;
-				end = r.variant.pos;
+				end = r.variant.pos+1;
 			}
 		}
 		else
 		{
-			start = r.variant.pos-1;
-			end = r.variant.pos-1 + r.variant.ref.length();
+			start = r.variant.pos;
+			end = r.variant.pos + r.variant.ref.length();
 		}
 		return getFunctionalRegion(r.variant.chr, start, end);
 	}

@@ -93,7 +93,7 @@ public class Transcript {
 		List<Interval> results = new ArrayList<>();
 		for(int i = 0; i < exonStarts.length-1; i++)
 		{
-			Interval intron = new Interval(exonEnds[i], exonStarts[i+1]);
+			Interval intron = new Interval(exonEnds[i], exonStarts[i+1]-1);
 			results.add(intron);
 		}
 		return results;
@@ -114,7 +114,7 @@ public class Transcript {
 				start = cdsStart;
 			if(end > cdsEnd)
 				end = cdsEnd;
-			result.add(new Interval(start, end));
+			result.add(new Interval(start, end-1));
 		}
 		if(!forwardStrand)
 			Collections.reverse(result);
@@ -128,7 +128,7 @@ public class Transcript {
 		{
 			if(cExon == null)
 				continue;
-			byte[] seq = Arrays.copyOfRange(chrSeq, cExon.start, cExon.end);
+			byte[] seq = Arrays.copyOfRange(chrSeq, cExon.from, cExon.to+1);
 			if(!forwardStrand)
 				seq = Fasta.rc(seq);
 			try {
@@ -152,7 +152,7 @@ public class Transcript {
 					eStart = cdsStart;
 				if(eEnd > cdsEnd)
 					eEnd = cdsEnd;
-				result.add(new Interval(eStart, eEnd));
+				result.add(new Interval(eStart, eEnd-1));
 			}
 		}
 		return result;

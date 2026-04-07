@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -47,7 +48,10 @@ public class Config {
 				String urlStr = dataFolderConfig.get(name);
 				context.getLogger().info("Fetching " + fileName + " from " + urlStr);
 				URL url = new URL(urlStr);
-				Files.copy(url.openStream(), file);
+				try(InputStream is = url.openStream())
+				{
+					Files.copy(is, file);
+				}
 			}
 	}
 

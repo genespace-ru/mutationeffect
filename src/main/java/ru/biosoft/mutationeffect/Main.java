@@ -17,7 +17,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.json.Json;
-import javax.json.JsonArrayBuilder;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 import javax.json.JsonWriter;
@@ -33,6 +32,8 @@ import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
 
 import ru.biosoft.mutationeffect.VariantAttributeCalculator.Result;
+import ru.biosoft.mutationeffect.calculators.PVS1Calc;
+import ru.biosoft.mutationeffect.calculators.PVS1Calc.PVS1Result;
 import ru.biosoft.mutationeffect.data.ChrAlias;
 import ru.biosoft.mutationeffect.data.Data;
 
@@ -52,9 +53,32 @@ public class Main {
 		List<VariantAttributeCalculator> calcs = registry.getCalculators();
 		List<Variant> variants = loadVariants();
 		List<Result> results = VariantAttributeCalculator.calculateAttributes(variants, calcs, context);
+		showErrorsSummary(results);
 		writeResults(variants, results);
 	}
 	
+
+	private void showErrorsSummary(List<Result> results) {
+		int errorCount = 0;
+		for(int i = 0; i < results.size(); i++)
+		{
+			Result r = results.get(i);
+			boolean hasErrors = false;
+			for(VariantAttribute<?> attr : r.variantAttributes)
+			{
+				if(attr.error != null)
+				{
+					hasErrors = true;
+					break;
+				}
+			}
+			if(hasErrors)
+				errorCount++;
+		}
+		if(errorCount > 0)
+			context.getLogger().warning("Number of variants with processing errors (excluding skipped variants): " + errorCount);
+	}
+
 
 	private void initOutputFolder() throws IOException {
 		Path outPath = Paths.get(context.params.outputFolder);
@@ -135,11 +159,40 @@ public class Main {
 		return variants;
 	}
 	
-
-
 	private void writeResults(List<Variant> variants, List<Result> results) throws IOException {
+		File mainOutFile = new File(context.params.outputFolder, "result.json");
+		writeResults(variants, results, mainOutFile);
 		
-		File outFile = new File(context.params.outputFolder, "result.json");
+		List<Variant> pvs1Variants = new ArrayList<>();
+		List<Result> pvs1Results = new ArrayList<>();
+		for(int i = 0; i < variants.size(); i++)
+		{
+			Variant v = variants.get(i);
+			Result r = results.get(i);
+			boolean pvs1Met = false;
+			for(VariantAttribute<?> attr : r.variantAttributes)
+			{
+				if(attr.name.equals(PVS1Calc.ATTR_NAME) && attr.error == null)
+				{
+					PVS1Result pvs1 = (PVS1Result)attr.getValue();
+					if(pvs1.strength.ordinal() > ACMGStrength.UNMET.ordinal())
+						pvs1Met = true;
+				}
+			}
+			if(pvs1Met)
+			{
+				pvs1Variants.add(v);
+				pvs1Results.add(r);
+			}
+		}
+		File pvs1OutFile = new File(context.params.outputFolder, "pvs1.json");
+		writeResults(pvs1Variants, pvs1Results, pvs1OutFile);
+	}
+
+
+	private void writeResults(List<Variant> variants, List<Result> results, File outFile) throws IOException {
+		
+		
 		context.getLogger().info("Writing results to " + outFile.getAbsolutePath());
 		
 		BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(outFile), StandardCharsets.UTF_8));

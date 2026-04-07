@@ -131,6 +131,16 @@ public class ChrAlias extends Data {
 		return chrSizes.get(db);
 	}
 	
+	public Set<String> getChromosomes()
+	{
+		return getChromosomes(getMainDatabase());
+	}
+	
+	public Map<String, Integer> getChromSizes()
+	{
+		return getChromSizes(getMainDatabase());
+	}
+	
 	public String deduceDatabase(Collection<String> chrs)
 	{
 		int maxMatches = 0;

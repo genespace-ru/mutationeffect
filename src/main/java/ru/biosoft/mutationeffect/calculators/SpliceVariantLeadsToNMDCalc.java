@@ -77,8 +77,8 @@ public class SpliceVariantLeadsToNMDCalc extends VariantAttributeCalculator {
 				// non-coding exon
 				cdsSizes.add(0);
 			} else {
-				cdsSizes.add(exon.end - exon.start);
-				byte[] exonSeq = Arrays.copyOfRange(chrSeq, exon.start, exon.end);
+				cdsSizes.add(exon.getLength());
+				byte[] exonSeq = Arrays.copyOfRange(chrSeq, exon.from, exon.to+1);
 				if (!dss.transcript.forwardStrand)
 					exonSeq = Fasta.rc(exonSeq);
 				try {
@@ -131,11 +131,11 @@ public class SpliceVariantLeadsToNMDCalc extends VariantAttributeCalculator {
 		
 		if ((dss.transcript.forwardStrand && dss.type.equals("donor"))
 				|| (!dss.transcript.forwardStrand && dss.type.equals("acceptor")))
-			codingExons.get(exonId).end = crSpliceSite.pos + 3;
+			codingExons.get(exonId).to = crSpliceSite.pos + 3 - 1;
 		else if (dss.type.equals("acceptor"))
-			codingExons.get(exonId).start = crSpliceSite.pos + 20;
+			codingExons.get(exonId).from = crSpliceSite.pos + 20;
 		else
-			codingExons.get(exonId).start = crSpliceSite.pos + 6;
+			codingExons.get(exonId).from = crSpliceSite.pos + 6;
 		return codingExons;
 	}
 }
