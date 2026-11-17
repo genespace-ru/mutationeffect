@@ -1,20 +1,15 @@
 package ru.biosoft.mutationeffect.calculators.test;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-import javax.sound.midi.Sequence;
-
-import ru.biosoft.bsa.LinearSequence;
 import ru.biosoft.mutationeffect.AppContext;
 import ru.biosoft.mutationeffect.Variant;
 import ru.biosoft.mutationeffect.data.Data;
 import ru.biosoft.mutationeffect.data.Fasta;
 import ru.biosoft.mutationeffect.data.Genome;
-import ru.biosoft.mutationeffect.data.Interval;
 import ru.biosoft.mutationeffect.data.gene.Genes;
 import ru.biosoft.mutationeffect.data.gene.Transcript;
 

@@ -202,8 +202,8 @@ public class SpliceSiteCombiner {
 				for(SplicedTranscript t : result)
 				{
 					SplicedTranscript newT = new SplicedTranscript(t);
-					newT.spliceSiteIndices.add(i);
-					newT.spliceSiteIndices.add(j);
+					newT.spliceSiteIndices.add(spliceSites.get(i).index);
+					newT.spliceSiteIndices.add(spliceSites.get(j).index);
 					newResult.add(newT);
 				}
 				j++;
