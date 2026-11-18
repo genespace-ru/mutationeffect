@@ -18,6 +18,8 @@ public class IntronModel {
 	//donor should precede corresponding acceptor, and they both should be inside transcript bounds
 	public void cleanInvalid(Interval transcriptBounds)
 	{
+		//TODO: no donor or no acceptor case not handled properly
+			
 		Collections.sort(donorJunctions);
 		Collections.sort(acceptorJunctions);
 		int donorMin = donorJunctions.get(0).from;
