@@ -58,7 +58,7 @@ public class NMDCalc extends VariantAttributeCalculator {
 
 
 	private Boolean isNMDTarget(VEPResult vep, Variant v) {
-		if(vep.vepConsequence.equals("stop_gained") && !vep.vepConsequence.equals("frameshift"))
+		if(!vep.vepConsequence.equals("stop_gained") && !vep.vepConsequence.equals("frameshift"))
 			return false;//here we didn't handle transcript shortening due to splice site mutation???
 		//stop_loss not handled here ???
 		//transcript truncation due to large deletOion not handled here ???
