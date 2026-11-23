@@ -1,4 +1,5 @@
 MutationEffect is a tool for interpretation of genomic variants.
+Algorith description [docs/DESCRIPTION.md](https://github.com/genespace-ru/mutationeffect/blob/main/docs/DESCRIPTION.md)
 
 # Prerequisites
 

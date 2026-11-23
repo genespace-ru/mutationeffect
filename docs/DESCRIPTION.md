@@ -95,7 +95,7 @@ Example result for the hg38 chr1:2406718 A>G variant.
 
 # NMDCalc
 
-Nonsense-mediated mRNA decay расшепляет mRNA, содержащие стоп кодона в неправильных местах, таким образом защищая клетку от синтеза усеченных белков.
+Nonsense-mediated mRNA decay degrades mRNA containing a stop codon in the wrong place, thereby protecting the cell from the synthesis of truncated proteins.
 This calculator checks whether mutated transcript may undergo NMD.
 NMDCalc takes into account only "stop_gained" and "frameshift" annotated by the VEP, other consequence types handled elsewere (see  SpliceVariantLeadsToNMDCalc for example)
 
