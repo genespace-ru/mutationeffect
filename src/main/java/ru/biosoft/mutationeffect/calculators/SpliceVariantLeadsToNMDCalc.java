@@ -49,6 +49,9 @@ public class SpliceVariantLeadsToNMDCalc extends VariantAttributeCalculator {
 	
 
 	public boolean isUndergoNMD(DisruptedSpliceSite dss) {
+		//should we check first that dss.isDisrupted?
+		//generally yes, but PVS1Calc have separate branch for dss.preservesReadingFrame that doesn't use result from this calcuilator 
+		
 		if (dss.preservesReadingFrame)
 			return false;//in the case of cryptic splice site leading to coding part extension we should check stop codon in this part ???
 		if (dss.crypticSpliceSite.exists)
